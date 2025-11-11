@@ -1,0 +1,74 @@
+---
+- name: Setup user and SSH on remote host
+  hosts: servers
+  become: true
+  vars:
+    new_user: devuser
+    new_user_ssh_dir: "/home/{{ new_user }}/.ssh"
+    opt_dir: "/opt/devdir"
+
+  tasks:
+    - name: Ensure user exists
+      ansible.builtin.user:
+        name: "{{ new_user }}"
+        shell: /bin/bash
+        create_home: yes
+
+    - name: Add user to sudo group
+      ansible.builtin.user:
+        name: "{{ new_user }}"
+        groups: sudo
+        append: yes
+
+    - name: Allow passwordless sudo for user
+      ansible.builtin.copy:
+        dest: "/etc/sudoers.d/{{ new_user }}"
+        content: "{{ new_user }} ALL=(ALL) NOPASSWD:ALL\n"
+        owner: root
+        group: root
+        mode: '0440'
+
+    - name: Create .ssh directory
+      ansible.builtin.file:
+        path: "{{ new_user_ssh_dir }}"
+        state: directory
+        owner: "{{ new_user }}"
+        group: "{{ new_user }}"
+        mode: '0700'
+
+    - name: Upload authorized_keys
+      ansible.builtin.copy:
+        src: files/authorized_keys
+        dest: "{{ new_user_ssh_dir }}/authorized_keys"
+        owner: "{{ new_user }}"
+        group: "{{ new_user }}"
+        mode: '0600'
+
+    - name: Disable password auth in sshd_config
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^PasswordAuthentication'
+        line: 'PasswordAuthentication no'
+        state: present
+        backup: yes
+
+    - name: Disable challenge-response auth
+      ansible.builtin.lineinfile:
+        path: /etc/ssh/sshd_config
+        regexp: '^ChallengeResponseAuthentication'
+        line: 'ChallengeResponseAuthentication no'
+        state: present
+        backup: yes
+
+    - name: Restart ssh service
+      ansible.builtin.service:
+        name: ssh
+        state: restarted
+
+    - name: Create directory in /opt with 660
+      ansible.builtin.file:
+        path: "{{ opt_dir }}"
+        state: directory
+        owner: "{{ new_user }}"
+        group: "{{ new_user }}"
+        mode: '0660'

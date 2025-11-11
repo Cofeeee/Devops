@@ -1,0 +1,42 @@
+version: "3.9"
+
+networks:
+  app_net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 10.10.10.0/28
+
+volumes:
+  db_data:
+
+services:
+  web:
+    image: nginx:1.27-alpine
+    container_name: web_app
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/conf.d:/etc/nginx/conf.d:ro
+      - ./www:/usr/share/nginx/html:ro
+    networks:
+      app_net:
+        ipv4_address: 10.10.10.2
+    depends_on:
+      - db
+
+  db:
+    image: postgres:16-alpine
+    container_name: db_app
+    environment:
+      POSTGRES_USER: appuser
+      POSTGRES_PASSWORD: apppassword
+      POSTGRES_DB: appdb
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    networks:
+      app_net:
+        ipv4_address: 10.10.10.3
+        aliases:
+          - new_db
+          - dev_db
