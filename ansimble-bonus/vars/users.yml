@@ -1,0 +1,12 @@
+---
+users:
+  - name: devuser
+    shell: /bin/bash
+    ssh_key: "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAI_DEVUSER_KEY_EXAMPLE devuser@host"
+    opt_dir: "/opt/devuser_dir"
+
+  # сюда же можно добавить ещё пользователей по тому же шаблону:
+  # - name: user2
+  #   shell: /bin/bash
+  #   ssh_key: "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABAQ... user2@host"
+  #   opt_dir: "/opt/user2_dir"

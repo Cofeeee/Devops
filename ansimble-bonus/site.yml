@@ -1,0 +1,10 @@
+- name: Setup users and SSH using roles
+  hosts: servers
+  become: true
+
+  vars_files:
+    - vars/users.yml
+
+  roles:
+    - user_manage
+    - ssh_config
